@@ -141,7 +141,7 @@ table.list input{accent-color:var(--brand);width:15px;height:15px}
 .t-f .val{flex:1;border-bottom:1px dotted #000;padding-left:2mm;font-weight:bold;overflow:hidden;text-overflow:ellipsis;min-height:1.2em;line-height:1.25}
 .t-sign{flex:1;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:10pt;line-height:1.25;margin-top:1.5mm}
 .t-sign .col{display:flex;flex-direction:column;position:relative}
-.t-sign .sig{position:absolute;left:50%;bottom:1.05em;max-width:95%;object-fit:contain;pointer-events:none;z-index:2}
+.t-sign .sig{position:absolute;left:50%;bottom:100%;max-width:95%;object-fit:contain;pointer-events:none;z-index:2}
 .stage .t-sign .sig{pointer-events:auto;cursor:move;outline:1px dashed transparent;outline-offset:1px;transition:outline-color .15s}
 .stage .t-sign .sig:hover,.stage .t-sign .sig.dragging{outline-color:#0a8f4d}
 .adj{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fbfdfc}
@@ -152,7 +152,10 @@ table.list input{accent-color:var(--brand);width:15px;height:15px}
 .mini-seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .adj .range-row b{min-width:44px;text-align:right;color:var(--ink)}
 .adj .range-row span{width:44px}
-.t-sign .signer{margin-top:auto;font-weight:bold;min-height:1.25em;font-size:12pt}
+.t-sign .sgn{margin-top:auto;position:relative}
+.t-sign .signer{font-weight:bold;min-height:1.25em;font-size:12pt}
+.t-sign .role{font-size:10pt;line-height:1.2}
+.t-sign .role:empty{display:none}
 .t-sign i{font-style:italic}
 
 /* ===== Print ===== */
@@ -231,6 +234,10 @@ table.list input{accent-color:var(--brand);width:15px;height:15px}
         <input type="text" id="inKy1" value="Bùi Văn Tình" placeholder="VD: Nguyễn Văn A">
         <label class="f">Người ký – UBND (bên phải)</label>
         <input type="text" id="inKy2" value="" placeholder="VD: Nguyễn Đình Hùng">
+        <label class="f">Chức vụ – Cửa hàng (bên trái)</label>
+        <input type="text" id="inCv1" value="" placeholder="VD: Quản lý cửa hàng">
+        <label class="f">Chức vụ – UBND (bên phải)</label>
+        <input type="text" id="inCv2" value="" placeholder="VD: Phó Chủ tịch UBND xã">
         <label class="f">Chữ ký (ảnh)</label>
         <div class="sig-grid">
           <div class="sig-box"><div class="ttl">Cửa hàng</div><div class="sig-thumb" id="sigThumb1"></div>
@@ -462,8 +469,8 @@ table.list input{accent-color:var(--brand);width:15px;height:15px}
         f('Xã / Phường:', d.xa) + f('Hộ Gia Đình :', d.ho) + f('Địa chỉ hộ gia đình :', d.diachi) +
         f('Họ tên người nhận:', d.ten) + f('Số CCCD:', d.cccd) + f('Địa điểm nhận:', d.diadiem) + f('Thời gian nhận:', d.thoigian) +
       '</div>' +
-      '<div class="t-sign"><div class="col">' + esc($('#inNgay').value) + '<br>Xác nhận của cửa hàng Điện Máy Xanh<br><i>(Ký tên, đóng dấu)</i>' + sigImg(1) + '<div class="signer">' + esc($('#inKy1').value) + '</div></div>' +
-      '<div class="col">' + esc($('#inNgay2').value) + '<br>Xác nhận của ' + esc($('#inUbnd').value) + '<br><i>(Ký tên, đóng dấu)</i>' + sigImg(2) + '<div class="signer">' + esc($('#inKy2').value) + '</div></div></div>' +
+      '<div class="t-sign"><div class="col">' + esc($('#inNgay').value) + '<br>Xác nhận của cửa hàng Điện Máy Xanh<br><i>(Ký tên, đóng dấu)</i><div class="sgn">' + sigImg(1) + '<div class="signer">' + esc($('#inKy1').value) + '</div><div class="role">' + esc($('#inCv1').value) + '</div></div></div>' +
+      '<div class="col">' + esc($('#inNgay2').value) + '<br>Xác nhận của ' + esc($('#inUbnd').value) + '<br><i>(Ký tên, đóng dấu)</i><div class="sgn">' + sigImg(2) + '<div class="signer">' + esc($('#inKy2').value) + '</div><div class="role">' + esc($('#inCv2').value) + '</div></div></div></div>' +
     '</div></div>';
   }
 
@@ -565,13 +572,13 @@ table.list input{accent-color:var(--brand);width:15px;height:15px}
   }
   function refresh(){ applyFilter(); updateCounts(); renderTable(); renderPreview(); }
 
-  ['#inXa','#inDiaDiem','#inThoiGian','#inStore','#inUbnd','#inTinh','#inNgay','#inNgay2','#inKy1','#inKy2','#inPrefix'].forEach(s => $(s).addEventListener('input', () => { renderPreview(); if (s === '#inPrefix') renderTable(); saveSettings(); }));
+  ['#inXa','#inDiaDiem','#inThoiGian','#inStore','#inUbnd','#inTinh','#inNgay','#inNgay2','#inKy1','#inKy2','#inCv1','#inCv2','#inPrefix'].forEach(s => $(s).addEventListener('input', () => { renderPreview(); if (s === '#inPrefix') renderTable(); saveSettings(); }));
   ['#inPad','#addXa'].forEach(s => $(s).addEventListener('change', () => { refresh(); saveSettings(); }));
   $$('input[name=layout]').forEach(r => r.addEventListener('change', saveSettings));
 
   // ===== Lưu cài đặt nhập tay (trình duyệt) =====
   const KEY = 'phieuNhanGao.settings';
-  const SET_IDS = ['inXa','inDiaDiem','inThoiGian','inStore','inUbnd','inTinh','inNgay','inNgay2','inKy1','inKy2','inPrefix','inPad'];
+  const SET_IDS = ['inXa','inDiaDiem','inThoiGian','inStore','inUbnd','inTinh','inNgay','inNgay2','inKy1','inKy2','inCv1','inCv2','inPrefix','inPad'];
   function saveSettings(){
     try{
       const o = {}; SET_IDS.forEach(id => o[id] = document.getElementById(id).value);

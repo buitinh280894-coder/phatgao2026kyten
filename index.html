@@ -464,8 +464,17 @@ NHẬN QUÀ ĐMX</textarea>
     </section>
 
     <section class="card">
-      <div class="card-h"><span class="num">4</span><h2>Lọc danh sách</h2></div>
+      <div class="card-h"><span class="num">4</span><h2>Lọc &amp; sắp xếp</h2></div>
       <div class="card-b">
+        <label class="f">Sắp xếp</label>
+        <select id="kySort">
+          <option value="">Theo STT trong Excel</option>
+          <option value="dc">Theo địa chỉ (A → Z)</option>
+          <option value="dc-desc">Theo địa chỉ (Z → A)</option>
+          <option value="dc-ten">Theo địa chỉ, rồi họ tên</option>
+          <option value="dc-loai">Theo địa chỉ, rồi đối tượng</option>
+        </select>
+        <div class="hint">Cùng một địa chỉ thì giữ thứ tự STT gốc. Tích “Đánh lại STT từ 1” nếu muốn STT chạy liền 1, 2, 3… sau khi sắp xếp.</div>
         <label class="f">Địa chỉ / Thôn</label>
         <select id="kyThon"><option value="">Tất cả</option></select>
         <label class="f">Đối tượng</label>
@@ -1065,6 +1074,20 @@ NHẬN QUÀ ĐMX</textarea>
     ft.value = vt; fl.value = vl;
   }
   function kyFiltered(){
+    const list = kyFilterOnly(), mode = $('#kySort').value;
+    if (!mode) return list;
+    const cmp = (a, b) => String(a).localeCompare(String(b), 'vi', {sensitivity: 'base', numeric: true});
+    const lastName = r => { const t = kyCell(r, 'ten').trim().split(/\s+/); return t[t.length - 1] || ''; };
+    return list.map((r, i) => ({r, i})).sort((A, B) => {
+      const a = A.r, b = B.r;
+      let d = cmp(kyCell(a, 'diachi'), kyCell(b, 'diachi'));
+      if (mode === 'dc-desc') d = -d;
+      if (!d && mode === 'dc-ten') d = cmp(lastName(a), lastName(b)) || cmp(kyCell(a, 'ten'), kyCell(b, 'ten'));
+      if (!d && mode === 'dc-loai') d = cmp(kyCell(a, 'loai'), kyCell(b, 'loai'));
+      return d || (A.i - B.i);
+    }).map(o => o.r);
+  }
+  function kyFilterOnly(){
     const th = $('#kyThon').value, lo = $('#kyLoai').value;
     const from = parseInt($('#kyFrom').value, 10), to = parseInt($('#kyTo').value, 10);
     return ky.rows.filter(r => {
@@ -1131,7 +1154,7 @@ NHẬN QUÀ ĐMX</textarea>
   window.addEventListener('resize', kyFit);
 
   ['#kyUbndTitle','#kyUbnd','#kyTitle','#kyGift','#kyFrom','#kyTo','#kyNgay1','#kyNgay2','#kyXn1','#kyKy1','#kyKy2','#kyCv1','#kyCv2'].forEach(id => $(id).addEventListener('input', () => { kyRender(); kySave(); }));
-  ['#kyColSign','#kyColName','#kyColCccd','#kyRenum','#kySignBlock','#kyThon','#kyLoai'].forEach(id => $(id).addEventListener('change', () => { kyRender(); kySave(); }));
+  ['#kyColSign','#kyColName','#kyColCccd','#kyRenum','#kySignBlock','#kyThon','#kyLoai','#kySort'].forEach(id => $(id).addEventListener('change', () => { kyRender(); kySave(); }));
 
   $('#kyPrint').onclick = () => {
     const list = kyFiltered(); if (!list.length) return;
@@ -1146,6 +1169,7 @@ NHẬN QUÀ ĐMX</textarea>
     try{
       const o = {}; KY_IDS.forEach(id => o[id] = document.getElementById(id).value);
       KY_CHK.forEach(id => o[id] = document.getElementById(id).checked);
+      o.kySort = $('#kySort').value;
       localStorage.setItem(KY_KEY, JSON.stringify(o));
     }catch(e){}
   }
@@ -1154,6 +1178,7 @@ NHẬN QUÀ ĐMX</textarea>
       const o = JSON.parse(localStorage.getItem(KY_KEY) || 'null'); if (!o) return;
       KY_IDS.forEach(id => { if (o[id] != null) document.getElementById(id).value = o[id]; });
       KY_CHK.forEach(id => { if (o[id] != null) document.getElementById(id).checked = !!o[id]; });
+      if (o.kySort != null) $('#kySort').value = o.kySort;
     }catch(e){}
   })();
 
